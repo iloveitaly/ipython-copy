@@ -103,6 +103,8 @@ celerybeat.pid
 
 # Environments
 .env
+mise.local.toml
+mise.*.local.toml
 .venv
 env/
 venv/
@@ -131,25 +133,19 @@ dmypy.json
 # ai stuff
 .cursor/settings.local.json
 .claude/settings.local.json
+!/.cursor/environment.json
 
 # i like having temporary files specified locally vs globally
 tmp/
 
 # START AI INSTRUCTION IGNORES
-/.claude/commands/standalone-python-scripts.md
-/.claude/commands/write-or-update-readme.md
-/.cursor/commands/standalone-python-scripts.md
-/.cursor/commands/write-or-update-readme.md
+/.agents/rules/general.md
+/.agents/rules/python.md
+/.claude/rules/general.md
+/.claude/rules/python.md
 /.cursor/rules/general.mdc
 /.cursor/rules/python.mdc
-/.gemini/commands/standalone-python-scripts.toml
-/.gemini/commands/write-or-update-readme.toml
 /.github/copilot-instructions.md
 /.github/instructions/python.instructions.md
-/.github/prompts/standalone-python-scripts.prompt.md
-/.github/prompts/write-or-update-readme.prompt.md
-/.opencode/commands/standalone-python-scripts.md
-/.opencode/commands/write-or-update-readme.md
 /AGENTS.md
-/CLAUDE.md
 # END AI INSTRUCTION IGNORES

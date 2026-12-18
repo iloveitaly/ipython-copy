@@ -8,6 +8,7 @@ from pickle import loads as p_loads
 from re import compile
 
 import IPython.core.magic_arguments as magic_args
+from IPython.core.interactiveshell import InteractiveShell
 from IPython.core.magic import Magics, line_cell_magic, line_magic, magics_class
 from pyperclip import copy as pycopy
 from pyperclip import paste as pypaste
@@ -61,10 +62,11 @@ class IPythonClipboard(Magics):
             return
 
         line = line.strip()
+        assert self.shell is not None
 
         # 2. Handle default (no args)
         if not line:
-            content = str(self.shell.user_ns.get("_", ""))  # type: ignore
+            content = str(self.shell.user_ns.get("_", ""))
             pycopy(content)
             print("Copied last output ('_') to clipboard.")
             return
@@ -72,15 +74,15 @@ class IPythonClipboard(Magics):
         # 3. Handle line number (e.g., "7" -> "_7")
         if line.isdigit():
             history_var = f"_{line}"
-            if history_var in self.shell.user_ns:  # type: ignore
-                content = str(self.shell.user_ns[history_var])  # type: ignore
+            if history_var in self.shell.user_ns:
+                content = str(self.shell.user_ns[history_var])
                 pycopy(content)
                 print(f"Copied output of line {line} to clipboard.")
                 return
 
         # 4. Handle known variables or explicit history (e.g., "my_var", "_i5")
-        if line in self.shell.user_ns:  # type: ignore
-            content = str(self.shell.user_ns[line])  # type: ignore
+        if line in self.shell.user_ns:
+            content = str(self.shell.user_ns[line])
             pycopy(content)
             print(f"Copied variable '{line}' to clipboard.")
             return
@@ -98,7 +100,7 @@ class IPythonClipboard(Magics):
         nargs=1,
         help="The variable to store the output to.",
     )
-    @magic_args.argument(
+    @magic_args.argument(  # ty: ignore[dynamic-function-decorator-return]
         "var", type=valid_identifier, nargs="?", help="The variable to pickle."
     )
     def pickle(self, line: str = "") -> None:
@@ -111,6 +113,7 @@ class IPythonClipboard(Magics):
         `%pickle -o my_var` unpickle clipboard contents and store in `my_var`
         """
         args = magic_args.parse_argstring(self.pickle, line)
+        assert self.shell is not None
 
         if args.output and args.var:
             msg = (
@@ -123,7 +126,8 @@ class IPythonClipboard(Magics):
             return
 
         if not line or args.output:  # unpickle from clipboard
-            content: str = pypaste()
+            content = pypaste()
+            assert isinstance(content, str)
 
             # Simple heuristic for bytes-like string representation
             if not (content.startswith(("b'", 'b"')) and content[-1] in {"'", '"'}):
@@ -146,14 +150,14 @@ class IPythonClipboard(Magics):
                 )
             else:
                 if args.output:
-                    self.shell.user_ns[args.output[0]] = unpickled  # type: ignore
+                    self.shell.user_ns[args.output[0]] = unpickled
                     print(f"Unpickled clipboard into '{args.output[0]}'.")
                 else:
                     sys.stdout.write(str(unpickled) + "\n")
 
         else:  # pickle a variable
-            val = self.shell.user_ns.get(args.var)  # type: ignore
-            if val is None and args.var not in self.shell.user_ns:  # type: ignore
+            val = self.shell.user_ns.get(args.var)
+            if val is None and args.var not in self.shell.user_ns:
                 print(f"Variable '{args.var}' not found.", file=sys.stderr)
                 return
 
@@ -171,5 +175,5 @@ class IPythonClipboard(Magics):
                 print(f"Pickled '{args.var}' to clipboard.")
 
 
-def load_ipython_extension(ipython) -> None:
+def load_ipython_extension(ipython: InteractiveShell) -> None:
     ipython.register_magics(IPythonClipboard)
