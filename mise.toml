@@ -1,14 +1,16 @@
 [tools]
-python = "3.14"
+python = "3.15"
 
 uv = "latest"
-direnv = "latest"
+gitleaks = "latest"
 "github:casey/just" = "latest"
+
+[bootstrap.packages]
+"apt:zsh" = { os = "linux" }
 
 [settings]
 python.uv_venv_auto = "create|source"
-# Linux and macOS only. Windows lock entries break direnv upgrades when the
-# release asset is renamed (direnv.windows-amd64 -> direnv.windows-amd64.exe).
+# Linux and macOS only; generated projects do not target Windows.
 lockfile_platforms = [
   "linux-x64",
   "linux-x64-musl",
@@ -17,3 +19,6 @@ lockfile_platforms = [
   "macos-x64",
   "macos-arm64",
 ]
+
+[env]
+LOG_LEVEL = "DEBUG"
